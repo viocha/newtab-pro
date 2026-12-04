@@ -11,11 +11,29 @@ export default defineContentScript({
     window.addEventListener('message', (event) => {
       if (
         event.source !== window.parent ||
-        event.origin !== extensionOrigin ||
-        event.data?.type !== 'NEWTAB_PRO_IFRAME_REFRESH'
-      ) return;
+        event.origin !== extensionOrigin
+      ) {
+        return;
+      }
 
-      window.location.reload();
+      if (event.data?.type === 'NEWTAB_PRO_IFRAME_REFRESH') {
+        window.location.reload();
+        return;
+      }
+
+      if (
+        event.data?.type === 'NEWTAB_PRO_IFRAME_GET_URL' &&
+        typeof event.data.requestId === 'string'
+      ) {
+        window.parent.postMessage(
+          {
+            type: 'NEWTAB_PRO_IFRAME_CURRENT_URL',
+            requestId: event.data.requestId,
+            url: window.location.href,
+          },
+          extensionOrigin,
+        );
+      }
     });
   },
 });

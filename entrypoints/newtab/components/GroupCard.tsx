@@ -167,6 +167,72 @@ function collectGroupUrls(group: BookmarkGroup): string[] {
   return urls;
 }
 
+const IFRAME_CURRENT_URL_REQUEST = 'NEWTAB_PRO_IFRAME_GET_URL';
+const IFRAME_CURRENT_URL_RESPONSE = 'NEWTAB_PRO_IFRAME_CURRENT_URL';
+const IFRAME_CURRENT_URL_TIMEOUT_MS = 1000;
+
+function getIframeCurrentUrl(
+  iframe: HTMLIFrameElement | null,
+  fallbackUrl: string,
+): Promise<string> {
+  const iframeWindow = iframe?.contentWindow;
+  if (!iframeWindow) return Promise.resolve(fallbackUrl);
+
+  const requestId = crypto.randomUUID();
+
+  return new Promise((resolve) => {
+    let timeoutId = 0;
+
+    const finish = (url: string) => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener('message', handleMessage);
+      resolve(url);
+    };
+
+    const handleMessage = (event: MessageEvent) => {
+      if (
+        event.source !== iframeWindow ||
+        event.data?.type !== IFRAME_CURRENT_URL_RESPONSE ||
+        event.data?.requestId !== requestId
+      ) {
+        return;
+      }
+
+      const url = event.data.url;
+      if (typeof url !== 'string' || !url) return;
+
+      try {
+        const parsedUrl = new URL(url);
+        if (
+          (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+          event.origin !== parsedUrl.origin
+        ) {
+          return;
+        }
+      } catch {
+        return;
+      }
+
+      finish(url);
+    };
+
+    window.addEventListener('message', handleMessage);
+    timeoutId = window.setTimeout(
+      () => finish(fallbackUrl),
+      IFRAME_CURRENT_URL_TIMEOUT_MS,
+    );
+
+    try {
+      iframeWindow.postMessage(
+        { type: IFRAME_CURRENT_URL_REQUEST, requestId },
+        '*',
+      );
+    } catch {
+      finish(fallbackUrl);
+    }
+  });
+}
+
 interface BmNode {
   url?: string;
   children?: BmNode[];
@@ -580,7 +646,17 @@ export function GroupCard({
                   variant="ghost"
                   className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
                   onClick={() => {
-                    void browser.tabs.create({ url: group.iframeUrl, active: true });
+                    const fallbackUrl = group.iframeUrl!;
+                    void (async () => {
+                      const url = await getIframeCurrentUrl(iframeRef.current, fallbackUrl);
+                      try {
+                        await browser.tabs.create({ url, active: true });
+                      } catch {
+                        if (url !== fallbackUrl) {
+                          await browser.tabs.create({ url: fallbackUrl, active: true });
+                        }
+                      }
+                    })();
                   }}
                   title="在新标签页打开"
                   aria-label="在新标签页打开"
