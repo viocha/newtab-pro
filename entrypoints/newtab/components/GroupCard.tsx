@@ -65,7 +65,10 @@ import { BrowserTreeView } from './BrowserTreeView';
 import { SubgroupPanel } from './SubgroupPanel';
 import { tryNormalizeUrl } from '../utils';
 import {
-  BROWSER_TREE_DEFAULT_MAX_ITEMS,
+  BROWSER_TREE_DEFAULT_MAX_HEIGHT,
+  BROWSER_TREE_MIN_HEIGHT,
+  BROWSER_TREE_MAX_HEIGHT,
+  BROWSER_TREE_HEIGHT_STEP,
   IFRAME_DEFAULT_HEIGHT,
 } from '../constants';
 import {
@@ -123,8 +126,8 @@ type GroupCardProps = {
   onSetColumnSpan: (span: number) => void;
   onSetSubgroupViewMode: (subgroupId: string, mode: BookmarkViewMode) => void;
   onSetSubgroupIconSize: (subgroupId: string, size: IconSize) => void;
-  /** 设置书签树模式最多显示条目数 */
-  onSetBrowserTreeMaxItems: (groupId: string, maxItems: number) => void;
+  /** 设置书签树模式最大高度（px） */
+  onSetBrowserTreeMaxHeight: (groupId: string, maxHeight: number) => void;
   /** 打开书签文件夹选择对话框 */
   onOpenBrowserFolderPicker: (groupId: string) => void;
   /** 打开 iframe URL 书签选择对话框 */
@@ -295,7 +298,7 @@ function GroupEmptyZone({
       ref={setNodeRef}
       id={`dnd-${dndId}`}
       className={cn(
-        'flex h-9 items-center rounded-lg border border-dashed border-border/70 bg-muted/15 px-3 text-[11px] text-muted-foreground transition-colors',
+        'flex min-h-9 flex-1 items-center justify-center rounded-lg bg-muted/15 text-[11px] text-muted-foreground transition-colors',
         isTarget && 'border-primary/40 bg-primary/10 text-primary',
       )}
       onDragOver={(event) => {
@@ -381,7 +384,7 @@ export function GroupCard({
   onSetColumnSpan,
   onSetSubgroupViewMode,
   onSetSubgroupIconSize,
-  onSetBrowserTreeMaxItems,
+  onSetBrowserTreeMaxHeight,
   onOpenBrowserFolderPicker,
   onSetIframeConfig,
   onOpenIframeUrlPicker,
@@ -400,7 +403,7 @@ export function GroupCard({
   const addSubgroupAfterMenuCloseRef = useRef(false);
   const [btUrls, setBtUrls] = useState<string[]>([]);
   const [btMaxDraft, setBtMaxDraft] = useState<string>(
-    String(group.browserTreeMaxItems ?? BROWSER_TREE_DEFAULT_MAX_ITEMS),
+    String(group.browserTreeMaxHeight ?? BROWSER_TREE_DEFAULT_MAX_HEIGHT),
   );
   const [iframeUrlDraft, setIframeUrlDraft] = useState(group.iframeUrl ?? '');
   const [iframeHeightDraft, setIframeHeightDraft] = useState<string>(
@@ -446,12 +449,12 @@ export function GroupCard({
     }
   }, [autoFocusEdit, group.title]);
 
-  // 同步外部 browserTreeMaxItems 到草稿
+  // 同步外部 browserTreeMaxHeight 到草稿
   useEffect(() => {
     setBtMaxDraft(
-      String(group.browserTreeMaxItems ?? BROWSER_TREE_DEFAULT_MAX_ITEMS),
+      String(group.browserTreeMaxHeight ?? BROWSER_TREE_DEFAULT_MAX_HEIGHT),
     );
-  }, [group.browserTreeMaxItems]);
+  }, [group.browserTreeMaxHeight]);
 
   // 同步外部 iframeUrl / iframeHeight 到草稿
   useEffect(() => {
@@ -599,22 +602,24 @@ export function GroupCard({
             </button>
             <div className="min-w-0 flex-1">
               {editingTitle ? (
-                <Input
-                  className="h-7 border-black/15 bg-white/65 px-2 text-sm text-black shadow-none focus-visible:ring-black/15"
-                  value={titleDraft}
-                  onChange={(event) => setTitleDraft(event.target.value)}
-                  onBlur={commitRename}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      commitRename();
-                    } else if (event.key === 'Escape') {
-                      setTitleDraft(group.title);
-                      setEditingTitle(false);
-                    }
-                  }}
-                  onFocus={(e) => e.target.select()}
-                  autoFocus
-                />
+                <div className="p-[3px]">
+                  <Input
+                    className="h-7 border-black/15 bg-white/65 px-2 text-sm text-black shadow-none focus-visible:ring-black/15"
+                    value={titleDraft}
+                    onChange={(event) => setTitleDraft(event.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        commitRename();
+                      } else if (event.key === 'Escape') {
+                        setTitleDraft(group.title);
+                        setEditingTitle(false);
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
+                    autoFocus
+                  />
+                </div>
               ) : (
                 <h3
                   className="truncate px-1 text-sm font-semibold text-black cursor-text"
@@ -1046,7 +1051,7 @@ export function GroupCard({
                     <>
                       <div className="flex items-center justify-between px-2 py-1.5">
                         <span className="text-xs font-medium text-muted-foreground">
-                          最多条目数
+                          最大高度 (px)
                         </span>
                         <div className="flex items-center gap-1">
                           <Button
@@ -1055,36 +1060,35 @@ export function GroupCard({
                             size="icon-xs"
                             className="size-7"
                             onClick={() => {
-                              const n = Math.max(
-                                5,
-                                (group.browserTreeMaxItems ??
-                                  BROWSER_TREE_DEFAULT_MAX_ITEMS) - 5,
+                              const height = Math.max(
+                                BROWSER_TREE_MIN_HEIGHT,
+                                (group.browserTreeMaxHeight ??
+                                  BROWSER_TREE_DEFAULT_MAX_HEIGHT) - BROWSER_TREE_HEIGHT_STEP,
                               );
-                              onSetBrowserTreeMaxItems(group.id, n);
-                              setBtMaxDraft(String(n));
+                              onSetBrowserTreeMaxHeight(group.id, height);
+                              setBtMaxDraft(String(height));
                             }}
                           >
                             −
                           </Button>
                           <Input
                             type="number"
-                            min={5}
-                            max={300}
-                            className="hide-number-spin h-8 w-14 text-center text-xs shadow-none"
+                            min={BROWSER_TREE_MIN_HEIGHT}
+                            max={BROWSER_TREE_MAX_HEIGHT}
+                            className="hide-number-spin h-8 w-20 text-center text-xs shadow-none"
                             value={btMaxDraft}
                             onChange={(e) => setBtMaxDraft(e.target.value)}
                             onBlur={() => {
-                              const v = parseInt(btMaxDraft, 10);
-                              if (!isNaN(v) && v >= 5) {
-                                onSetBrowserTreeMaxItems(
-                                  group.id,
-                                  Math.min(300, v),
-                                );
+                              const value = Number.parseInt(btMaxDraft, 10);
+                              if (!Number.isNaN(value) && value >= BROWSER_TREE_MIN_HEIGHT) {
+                                const height = Math.min(BROWSER_TREE_MAX_HEIGHT, value);
+                                onSetBrowserTreeMaxHeight(group.id, height);
+                                setBtMaxDraft(String(height));
                               } else {
                                 setBtMaxDraft(
                                   String(
-                                    group.browserTreeMaxItems ??
-                                      BROWSER_TREE_DEFAULT_MAX_ITEMS,
+                                    group.browserTreeMaxHeight ??
+                                      BROWSER_TREE_DEFAULT_MAX_HEIGHT,
                                   ),
                                 );
                               }
@@ -1092,17 +1096,16 @@ export function GroupCard({
                             onKeyDown={(e) => {
                               if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation();
                               if (e.key === 'Enter') {
-                                const v = parseInt(btMaxDraft, 10);
-                                if (!isNaN(v) && v >= 5) {
-                                  onSetBrowserTreeMaxItems(
-                                    group.id,
-                                    Math.min(300, v),
-                                  );
+                                const value = Number.parseInt(btMaxDraft, 10);
+                                if (!Number.isNaN(value) && value >= BROWSER_TREE_MIN_HEIGHT) {
+                                  const height = Math.min(BROWSER_TREE_MAX_HEIGHT, value);
+                                  onSetBrowserTreeMaxHeight(group.id, height);
+                                  setBtMaxDraft(String(height));
                                 } else {
                                   setBtMaxDraft(
                                     String(
-                                      group.browserTreeMaxItems ??
-                                        BROWSER_TREE_DEFAULT_MAX_ITEMS,
+                                      group.browserTreeMaxHeight ??
+                                        BROWSER_TREE_DEFAULT_MAX_HEIGHT,
                                     ),
                                   );
                                 }
@@ -1116,13 +1119,13 @@ export function GroupCard({
                             size="icon-xs"
                             className="size-7"
                             onClick={() => {
-                              const n = Math.min(
-                                300,
-                                (group.browserTreeMaxItems ??
-                                  BROWSER_TREE_DEFAULT_MAX_ITEMS) + 5,
+                              const height = Math.min(
+                                BROWSER_TREE_MAX_HEIGHT,
+                                (group.browserTreeMaxHeight ??
+                                  BROWSER_TREE_DEFAULT_MAX_HEIGHT) + BROWSER_TREE_HEIGHT_STEP,
                               );
-                              onSetBrowserTreeMaxItems(group.id, n);
-                              setBtMaxDraft(String(n));
+                              onSetBrowserTreeMaxHeight(group.id, height);
+                              setBtMaxDraft(String(height));
                             }}
                           >
                             +
@@ -1310,7 +1313,7 @@ export function GroupCard({
                       allow="fullscreen *; autoplay *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *; payment *; encrypted-media *; picture-in-picture *; display-capture *; web-share *; accelerometer *; gyroscope *; magnetometer *; midi *; usb *; bluetooth *; hid *; serial *; gamepad *; screen-wake-lock *; idle-detection *; storage-access *; xr-spatial-tracking *; publickey-credentials-get *"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/70 bg-muted/20 px-4">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl bg-muted/20 px-4">
                       <Globe className="size-8 text-muted-foreground/40" />
                       <p
                         className="max-w-[80%] truncate text-xs text-muted-foreground"
@@ -1332,7 +1335,13 @@ export function GroupCard({
                   )}
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/70 bg-muted/15 px-4 py-5">
+                <div
+                  className="flex flex-col items-center justify-center gap-3 rounded-xl bg-muted/15 px-4"
+                  style={{
+                    height: group.iframeHeight ?? IFRAME_DEFAULT_HEIGHT,
+                    overflow: 'clip',
+                  }}
+                >
                   <p className="text-xs text-muted-foreground">
                     请输入要嵌入的网页 URL
                   </p>
@@ -1378,10 +1387,10 @@ export function GroupCard({
                   key={`${group.id}:${group.browserTreeFolderId}`}
                   stateKey={`newtab-pro:tree:${group.id}:${group.browserTreeFolderId}`}
                   folderId={group.browserTreeFolderId}
-                  maxItems={group.browserTreeMaxItems}
+                  maxHeightPx={group.browserTreeMaxHeight}
                 />
               ) : (
-                <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/70 bg-muted/15 px-4 py-5">
+                <div className="flex flex-col items-center gap-3 rounded-xl bg-muted/15 px-4 py-5">
                   <p className="text-xs text-muted-foreground">
                     尚未选择书签文件夹
                   </p>

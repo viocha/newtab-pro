@@ -27,16 +27,13 @@ import {
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-import { BROWSER_TREE_DEFAULT_MAX_ITEMS } from '../constants';
+import { BROWSER_TREE_DEFAULT_MAX_HEIGHT } from '../constants';
 import { FaviconImage } from './FaviconImage';
 import {
   getGridOpenCounts,
   openUrlsInGrid,
   useWindowOpenPrefs,
 } from '../window-open';
-
-/** 每行的近似高度（px），用于将 maxItems 换算成 maxHeight */
-const ITEM_HEIGHT_PX = 28;
 
 function readTreeViewState(key?: string): { expandedIds: string[]; top: number } {
   try {
@@ -77,11 +74,8 @@ type TreeNode = Browser.bookmarks.BookmarkTreeNode;
 type Props = {
   /** 要展示的浏览器书签文件夹 ID */
   folderId: string;
-  /**
-   * 可见区域最多容纳的条目行数，超出后需向下滚动。
-   * 实际高度 = maxItems × ITEM_HEIGHT_PX。
-   */
-  maxItems?: number;
+  /** 可见区域最大高度（px），超出后需向下滚动 */
+  maxHeightPx?: number;
   /** 贴合父容器高度，由自身承担滚动 */
   fitParentHeight?: boolean;
   /** 关闭自定义上下文菜单，改用浏览器原生右键菜单 */
@@ -93,7 +87,7 @@ type Props = {
 
 export function BrowserTreeView({
   folderId,
-  maxItems = BROWSER_TREE_DEFAULT_MAX_ITEMS,
+  maxHeightPx = BROWSER_TREE_DEFAULT_MAX_HEIGHT,
   fitParentHeight = false,
   disableCustomContextMenu = false,
   scrollViewportProps,
@@ -461,7 +455,7 @@ export function BrowserTreeView({
       });
 
   // 可见区域最大高度
-  const maxHeight = maxItems * ITEM_HEIGHT_PX;
+  const maxHeight = maxHeightPx;
 
   // 初次加载时用固定高度占位，避免高度闪烁
   if (loading && nodes.length === 0) {

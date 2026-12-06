@@ -11,6 +11,8 @@ import { useSettingsStore } from '@/entrypoints/newtab/use-settings-store';
 import {
   SPACES_STORAGE_FALLBACK_KEY,
   SPACES_STORAGE_KEY,
+  BROWSER_TREE_MIN_HEIGHT,
+  BROWSER_TREE_MAX_HEIGHT,
 } from '@/entrypoints/newtab/constants';
 import type {
   BookmarkGroup,
@@ -102,10 +104,11 @@ function sanitizeGroup(raw: unknown, index: number): BookmarkGroup {
       typeof input.browserTreeFolderId === 'string' && input.browserTreeFolderId
         ? input.browserTreeFolderId
         : undefined,
-    browserTreeMaxItems:
-      typeof input.browserTreeMaxItems === 'number' &&
-      input.browserTreeMaxItems > 0
-        ? Math.round(input.browserTreeMaxItems)
+    browserTreeMaxHeight:
+      typeof input.browserTreeMaxHeight === 'number' &&
+      Number.isFinite(input.browserTreeMaxHeight) &&
+      input.browserTreeMaxHeight > 0
+        ? Math.max(BROWSER_TREE_MIN_HEIGHT, Math.min(BROWSER_TREE_MAX_HEIGHT, Math.round(input.browserTreeMaxHeight)))
         : undefined,
     iframeUrl:
       typeof input.iframeUrl === 'string' && input.iframeUrl
@@ -266,7 +269,7 @@ function GroupContent({ group, spaceId, initialScrollTop }: {
                 />
               </div>
             ) : (
-              <div className="flex h-9 items-center rounded-lg border border-dashed border-border/70 bg-muted/15 px-3 text-[11px] text-muted-foreground">
+              <div className="flex h-9 items-center rounded-lg bg-muted/15 px-3 text-[11px] text-muted-foreground">
                 该分组未设置 iframe URL
               </div>
             )
@@ -275,19 +278,19 @@ function GroupContent({ group, spaceId, initialScrollTop }: {
               <div className="h-full min-w-0 max-w-full overflow-x-hidden">
                 <BrowserTreeView
                   folderId={group.browserTreeFolderId}
-                  maxItems={group.browserTreeMaxItems}
+                  maxHeightPx={group.browserTreeMaxHeight}
                   fitParentHeight
                   disableCustomContextMenu
                   scrollViewportProps={{ ref: setViewport }}
                 />
               </div>
             ) : (
-              <div className="flex h-9 items-center rounded-lg border border-dashed border-border/70 bg-muted/15 px-3 text-[11px] text-muted-foreground">
+              <div className="flex h-9 items-center rounded-lg bg-muted/15 px-3 text-[11px] text-muted-foreground">
                 该分组未绑定书签文件夹
               </div>
             )
           ) : group.bookmarks.length === 0 && group.subgroups.length === 0 ? (
-            <div className="flex h-9 items-center rounded-lg border border-dashed border-border/70 bg-muted/15 px-3 text-[11px] text-muted-foreground">
+            <div className="flex h-9 items-center justify-center rounded-lg bg-muted/15 px-3 text-[11px] text-muted-foreground">
               暂无内容
             </div>
           ) : (

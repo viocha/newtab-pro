@@ -6,7 +6,10 @@ export const SETTINGS_STORAGE_KEY = 'newtab-pro-settings-v1';
 export const TAB_DRAG_MIME = 'application/x-newtab-pro-tab';
 export const SORT_DRAG_MIME = 'application/x-newtab-pro-sort';
 
-export const BROWSER_TREE_DEFAULT_MAX_ITEMS = 20;
+export const BROWSER_TREE_DEFAULT_MAX_HEIGHT = 600;
+export const BROWSER_TREE_MIN_HEIGHT = 100;
+export const BROWSER_TREE_MAX_HEIGHT = 10000;
+export const BROWSER_TREE_HEIGHT_STEP = 50;
 export const IFRAME_DEFAULT_HEIGHT = 600;
 
 export const GROUP_GRADIENTS = [

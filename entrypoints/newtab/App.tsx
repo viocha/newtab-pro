@@ -104,7 +104,7 @@ import {
   parseBackupDiffSnapshot,
 } from './backup-diff';
 import {
-  BROWSER_TREE_DEFAULT_MAX_ITEMS,
+  BROWSER_TREE_DEFAULT_MAX_HEIGHT,
   IFRAME_DEFAULT_HEIGHT,
 } from './constants';
 import type { DndIndicator } from './drag';
@@ -2298,14 +2298,14 @@ export default function App() {
                               onSetSubgroupIconSize={(subgroupId, size) =>
                                 setSubgroupIconSize(group.id, subgroupId, size)
                               }
-                              onSetBrowserTreeMaxItems={(groupId, maxItems) => {
+                              onSetBrowserTreeMaxHeight={(groupId, maxHeight) => {
                                 const grp = spaceGroups.find(
                                   (g) => g.id === groupId,
                                 );
                                 setGroupBrowserTreeConfig(
                                   groupId,
                                   grp?.browserTreeFolderId ?? null,
-                                  maxItems,
+                                  maxHeight,
                                 );
                               }}
                               onOpenBrowserFolderPicker={
@@ -2646,7 +2646,7 @@ export default function App() {
               setGroupBrowserTreeConfig(
                 browserFolderPickerGroupId,
                 folderId,
-                grp?.browserTreeMaxItems ?? BROWSER_TREE_DEFAULT_MAX_ITEMS,
+                grp?.browserTreeMaxHeight ?? BROWSER_TREE_DEFAULT_MAX_HEIGHT,
               );
             }
           }}

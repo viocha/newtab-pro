@@ -29,8 +29,8 @@ export type BookmarkGroup = {
   iconSize: IconSize;
   /** 书签树视图：绑定的浏览器书签文件夹 ID */
   browserTreeFolderId?: string;
-  /** 书签树视图：可见区域最多展示的条目数（决定最大高度） */
-  browserTreeMaxItems?: number;
+  /** 书签树视图：可见区域最大高度（px） */
+  browserTreeMaxHeight?: number;
   /** 内嵌网页视图：要嵌入的 URL */
   iframeUrl?: string;
   /** 内嵌网页视图：iframe 高度（px） */

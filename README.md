@@ -51,4 +51,4 @@ bun run typecheck
 bun run build:reload
 ```
 
-`build` 包含类型检查；`reload` 通过 reload-extension 重载浏览器中名为 Newtab Pro 的扩展。
+`typecheck` 单独执行类型检查；`build` 仅生成构建产物；`reload` 通过 reload-extension 重载浏览器中名为 Newtab Pro 的扩展。

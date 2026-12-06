@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 
-import { SPACES_STORAGE_KEY, SPACES_STORAGE_FALLBACK_KEY, IFRAME_DEFAULT_HEIGHT } from './constants';
+import {
+  SPACES_STORAGE_KEY,
+  SPACES_STORAGE_FALLBACK_KEY,
+  IFRAME_DEFAULT_HEIGHT,
+  BROWSER_TREE_MIN_HEIGHT,
+  BROWSER_TREE_MAX_HEIGHT,
+} from './constants';
 import type {
   BookmarkBoard,
   BookmarkContainerTarget,
@@ -153,11 +159,15 @@ function sanitizeBoard(raw: unknown): BookmarkBoard {
         bookmarks: sanitizeBookmarkList(group.bookmarks),
         subgroups,
         viewMode: toViewMode(group.viewMode),
-        iconSize: toIconSize(group.iconSize),        browserTreeFolderId: typeof group.browserTreeFolderId === 'string' && group.browserTreeFolderId ? group.browserTreeFolderId : undefined,
-        browserTreeMaxItems: typeof group.browserTreeMaxItems === 'number' && group.browserTreeMaxItems > 0 ? Math.round(group.browserTreeMaxItems) : undefined,
+        iconSize: toIconSize(group.iconSize),
+        browserTreeFolderId: typeof group.browserTreeFolderId === 'string' && group.browserTreeFolderId ? group.browserTreeFolderId : undefined,
+        browserTreeMaxHeight: typeof group.browserTreeMaxHeight === 'number' && Number.isFinite(group.browserTreeMaxHeight) && group.browserTreeMaxHeight > 0
+          ? Math.max(BROWSER_TREE_MIN_HEIGHT, Math.min(BROWSER_TREE_MAX_HEIGHT, Math.round(group.browserTreeMaxHeight)))
+          : undefined,
         iframeUrl: typeof group.iframeUrl === 'string' && group.iframeUrl ? group.iframeUrl : undefined,
         iframeAutoRun: typeof group.iframeAutoRun === 'boolean' ? group.iframeAutoRun : undefined,
-        iframeHeight: typeof group.iframeHeight === 'number' && group.iframeHeight > 0 ? Math.round(group.iframeHeight) : undefined,      };
+        iframeHeight: typeof group.iframeHeight === 'number' && group.iframeHeight > 0 ? Math.round(group.iframeHeight) : undefined,
+      };
     });
 
   return { groups };
@@ -701,13 +711,13 @@ export function useBoardStore() {
   }, [commit]);
 
   const setGroupBrowserTreeConfig = useCallback(
-    (groupId: string, folderId: string | null, maxItems: number) => {
+    (groupId: string, folderId: string | null, maxHeight: number) => {
       commit((draft) => {
         const board = getActiveBoard(draft);
         const group = board.groups.find((item) => item.id === groupId);
         if (group) {
           group.browserTreeFolderId = folderId ?? undefined;
-          group.browserTreeMaxItems = Math.max(5, Math.min(300, Math.round(maxItems)));
+          group.browserTreeMaxHeight = Math.max(BROWSER_TREE_MIN_HEIGHT, Math.min(BROWSER_TREE_MAX_HEIGHT, Math.round(maxHeight)));
         }
       });
     },

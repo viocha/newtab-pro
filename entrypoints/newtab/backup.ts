@@ -1,14 +1,14 @@
 import type { AppSettings, BackupSettings, SpaceStore, Space, BookmarkGroup, BookmarkSubgroup } from './types';
 import { createWebDavResponseError } from './webdav-error';
 
-export const BACKUP_PAYLOAD_VERSION = 3;
+export const BACKUP_PAYLOAD_VERSION = 4;
 export const AUTO_BACKUP_ALARM_NAME = 'newtab-pro:auto-backup';
 export const AUTO_BACKUP_CHECK_PERIOD_MINUTES = 15;
 
 type SyncedSubgroup = Pick<BookmarkSubgroup, 'id' | 'title' | 'viewMode' | 'iconSize' | 'bookmarks'>;
 type SyncedGroup = Pick<BookmarkGroup,
   'id' | 'title' | 'color' | 'columnSpan' | 'viewMode' | 'iconSize' |
-  'browserTreeMaxItems' | 'iframeUrl' | 'iframeHeight' | 'iframeAutoRun' | 'bookmarks'> & {
+  'browserTreeMaxHeight' | 'iframeUrl' | 'iframeHeight' | 'iframeAutoRun' | 'bookmarks'> & {
   subgroups: SyncedSubgroup[];
 };
 type SyncedSpace = Pick<Space, 'id' | 'title' | 'columns' | 'showSearch' | 'iframeAutoRun'> & {
@@ -64,7 +64,7 @@ export function createBackupPayload(spaceStore: SpaceStore, settings: AppSetting
       board: { groups: space.board.groups.map((group) => ({
         id: group.id, title: group.title, color: group.color,
         columnSpan: group.columnSpan, viewMode: group.viewMode, iconSize: group.iconSize,
-        browserTreeMaxItems: group.browserTreeMaxItems,
+        browserTreeMaxHeight: group.browserTreeMaxHeight,
         iframeUrl: group.iframeUrl, iframeHeight: group.iframeHeight,
         iframeAutoRun: group.iframeAutoRun,
         bookmarks: group.bookmarks.map(({ id, title, url }) => ({ id, title, url })),
@@ -83,7 +83,7 @@ export function parseBackupPayload(raw: unknown): BackupParseResult | null {
     return null;
   }
 
-  if ((raw.version === BACKUP_PAYLOAD_VERSION || raw.version === 2) && 'spaces' in raw) {
+  if ((raw.version === BACKUP_PAYLOAD_VERSION || raw.version === 3 || raw.version === 2) && 'spaces' in raw) {
     return {
       spaceStore: raw.spaces,
       settings: raw.settings,
