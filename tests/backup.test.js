@@ -8,15 +8,15 @@ const { createLocalBackupDiffSnapshot, parseBackupDiffSnapshot, compareBackupSna
 
 const store = {
   activeSpaceId: 's2',
-  spaces: ['s1', 's2'].map(id => ({ id, title: id, board: { groups: [{
+  spaces: ['s1', 's2'].map(id => ({ id, title: id, iframeZoomPercent: id === 's1' ? 85 : undefined, board: { groups: [{
     id: `g-${id}`, title: '分组', color: '#ffffff', collapsed: true,
     columnSpan: 2, viewMode: 'browser-tree', iconSize: 'md',
-    browserTreeFolderId: 'local-folder', browserTreeMaxHeight: 600,
+    browserTreeFolderId: 'local-folder', browserTreeMaxHeight: 600, iframeZoomPercent: 75,
     bookmarks: [{ id: 'b', title: '书签', url: 'https://example.com' }],
     subgroups: [{ id: 'sub', title: '小组', collapsed: true, viewMode: 'list', iconSize: 'md', bookmarks: [] }],
   }] } })),
 };
-const settings = { ...DEFAULT_SETTINGS, columns: 4, selectedBatchEngineIds: ['google'], searchHistory: ['本机搜索'] };
+const settings = { ...DEFAULT_SETTINGS, columns: 4, selectedBatchEngineIds: ['google'], searchHistory: ['本机搜索'], iframeZoomPercent: 90 };
 
 const connectionConfig = {
   ...DEFAULT_SETTINGS.backup,
@@ -84,13 +84,16 @@ test('连接、目录创建、上传和下载均报告服务端详细错误', as
 test('备份包含内容和配置，排除本机状态及未知字段', () => {
   const payload = createBackupPayload(store, { ...settings, unexpectedSecret: 'secret' });
   const serialized = JSON.parse(JSON.stringify(payload));
-  expect(serialized.version).toBe(4);
+  expect(serialized.version).toBe(5);
   expect(serialized.spaces.activeSpaceId).toBeUndefined();
+  expect(serialized.spaces.spaces[0].iframeZoomPercent).toBe(85);
   const group = serialized.spaces.spaces[0].board.groups[0];
   expect(group.collapsed).toBeUndefined();
   expect(group.browserTreeFolderId).toBeUndefined();
   expect(group.browserTreeMaxHeight).toBe(600);
   expect(group.browserTreeMaxItems).toBeUndefined();
+  expect(group.iframeZoomPercent).toBe(75);
+  expect(serialized.settings.iframeZoomPercent).toBe(90);
   expect(group.subgroups[0].collapsed).toBeUndefined();
   expect(group.columnSpan).toBe(2);
   expect(group.bookmarks[0].url).toBe('https://example.com');
@@ -107,11 +110,27 @@ test('同设备恢复保留工作空间、折叠和绑定，新设备默认展�
   expect(restored.activeSpaceId).toBe('s2');
   expect(restored.spaces[0].board.groups[0].collapsed).toBe(true);
   expect(restored.spaces[0].board.groups[0].browserTreeFolderId).toBe('local-folder');
+  expect(restored.spaces[0].board.groups[0].iframeZoomPercent).toBe(75);
+  expect(restored.spaces[0].iframeZoomPercent).toBe(85);
   expect(restored.spaces[0].board.groups[0].subgroups[0].collapsed).toBe(true);
   const fresh = restoreSpaceStore(payload.spaces, { activeSpaceId: 'missing', spaces: [] });
   expect(fresh.activeSpaceId).toBe('s1');
   expect(fresh.spaces[0].board.groups[0].collapsed).toBe(false);
   expect(fresh.spaces[0].board.groups[0].browserTreeFolderId).toBeUndefined();
+});
+
+test('旧版备份缺少 iframe 缩放配置时使用全局默认值，分组跟随全局', () => {
+  const oldPayload = createBackupPayload(store, settings);
+  oldPayload.version = 4;
+  delete oldPayload.settings.iframeZoomPercent;
+  delete oldPayload.spaces.spaces[0].board.groups[0].iframeZoomPercent;
+  delete oldPayload.spaces.spaces[0].iframeZoomPercent;
+  const parsed = parseBackupPayload(oldPayload);
+  expect(parsed).not.toBeNull();
+  const restored = restoreSpaceStore(parsed.spaceStore, { activeSpaceId: '', spaces: [] });
+  expect(restored.spaces[0].board.groups[0].iframeZoomPercent).toBeUndefined();
+  const restoredSettings = restoreSettings(parsed.settings, DEFAULT_SETTINGS);
+  expect(restoredSettings.iframeZoomPercent).toBe(DEFAULT_SETTINGS.iframeZoomPercent);
 });
 
 test('旧版书签树条目数配置不迁移，使用新的 600px 默认高度', () => {
@@ -132,6 +151,7 @@ test('恢复设置保留本机搜索历史和 WebDAV 配置', () => {
   const restored = restoreSettings({ ...createBackupPayload(store, settings).settings, searchHistory: ['远程搜索'], backup: { password: 'remote' }, columns: 2 }, local);
   expect(restored.searchHistory).toEqual(['本机搜索']);
   expect(restored.backup.password).toBe('local-password');
+  expect(restored.iframeZoomPercent).toBe(90);
   expect(restored.columns).toBe(2);
 });
 

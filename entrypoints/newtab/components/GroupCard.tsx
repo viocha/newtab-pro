@@ -70,7 +70,12 @@ import {
   BROWSER_TREE_MAX_HEIGHT,
   BROWSER_TREE_HEIGHT_STEP,
   IFRAME_DEFAULT_HEIGHT,
+  IFRAME_ZOOM_OPTIONS,
 } from '../constants';
+
+const IFRAME_ZOOM_SELECT_ITEMS = Object.fromEntries(
+  IFRAME_ZOOM_OPTIONS.map((percent) => [String(percent), `${percent}%`]),
+);
 import {
   getGridOpenCounts,
   openUrlsInGrid,
@@ -139,6 +144,9 @@ type GroupCardProps = {
   /** 该 Space 是否自动运行 iframe，由全局设置和 per-Space 设置合并计算 */
   iframeAutoRun: boolean;
   onSetIframeAutoRun: (autoRun: boolean | undefined) => void;
+  /** 所属 Space 生效的 iframe 缩放比例，分组可单独覆盖 */
+  parentIframeZoomPercent: number;
+  onSetIframeZoomPercent: (zoomPercent: number | undefined) => void;
   autoFocusEdit?: boolean;
   autoFocusSubgroupId?: string | null;
   onClearAutoFocus?: () => void;
@@ -394,6 +402,8 @@ export function GroupCard({
   isActiveSpace,
   iframeAutoRun,
   onSetIframeAutoRun,
+  parentIframeZoomPercent,
+  onSetIframeZoomPercent,
 }: GroupCardProps) {
   const { compactGridWindows, setCompactGridWindows } = useWindowOpenPrefs();
   const [editingTitle, setEditingTitle] = useState(!!autoFocusEdit);
@@ -412,6 +422,9 @@ export function GroupCard({
   // iframe 懒加载：只有 Space 被激活过才真正渲染 iframe，避免页面加载时所有 Space 的 iframe 同时请求
   const effectiveIframeAutoRun = group.iframeAutoRun ?? iframeAutoRun;
   const inheritIframeAutoRunLabel = `跟随 Space（${iframeAutoRun ? '自动' : '手动'}）`;
+  const effectiveIframeZoomPercent = group.iframeZoomPercent ?? parentIframeZoomPercent;
+  const iframeZoomScale = effectiveIframeZoomPercent / 100;
+  const inheritIframeZoomLabel = `跟随 Space（${parentIframeZoomPercent}%）`;
   // 手动运行的分组需要点击播放按钮激活。
   const [iframeActivated, setIframeActivated] = useState(
     isActiveSpace && effectiveIframeAutoRun,
@@ -543,7 +556,10 @@ export function GroupCard({
         ref={setDropRef}
         id={`dnd-${dndId}`}
         className={cn(
-          'flex flex-col overflow-hidden rounded-xl border border-border bg-card/50 shadow-sm transition-opacity',
+          'flex flex-col overflow-hidden border border-border bg-card/50 shadow-sm transition-opacity',
+          group.viewMode === 'iframe'
+            ? 'rounded-t-xl rounded-b-none'
+            : 'rounded-xl',
           isDragging && 'opacity-50',
           group.collapsed && 'h-auto',
         )}
@@ -995,6 +1011,28 @@ export function GroupCard({
                           </div>
                         </div>
                       </div>
+                      <DropdownMenuLabel>缩放比例</DropdownMenuLabel>
+                      <div className="px-1.5 pb-2">
+                        <Select
+                          items={{ inherit: inheritIframeZoomLabel, ...IFRAME_ZOOM_SELECT_ITEMS }}
+                          value={group.iframeZoomPercent === undefined ? 'inherit' : String(group.iframeZoomPercent)}
+                          onValueChange={(value) => {
+                            if (value) onSetIframeZoomPercent(value === 'inherit' ? undefined : Number(value));
+                          }}
+                        >
+                          <SelectTrigger size="sm" className="w-full" aria-label="分组 iframe 缩放比例">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              <SelectItem value="inherit">{inheritIframeZoomLabel}</SelectItem>
+                              {IFRAME_ZOOM_OPTIONS.map((percent) => (
+                                <SelectItem key={percent} value={String(percent)}>{percent}%</SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </div>
                       <DropdownMenuLabel>自动运行</DropdownMenuLabel>
                       <div className="px-1.5 pb-1">
                         <Select
@@ -1285,9 +1323,11 @@ export function GroupCard({
           <div
             className={cn(
               'flex flex-1 flex-col overflow-hidden',
-              group.viewMode !== 'browser-tree' && group.viewMode !== 'iframe'
-                ? 'p-2'
-                : 'py-1',
+              group.viewMode === 'iframe'
+                ? 'p-0'
+                : group.viewMode === 'browser-tree'
+                  ? 'py-1'
+                  : 'p-2',
               isIframeBodyHidden &&
                 'h-0 min-h-0 flex-none py-0 opacity-0 pointer-events-none',
             )}
@@ -1296,7 +1336,7 @@ export function GroupCard({
             {group.viewMode === 'iframe' ? (
               group.iframeUrl ? (
                 <div
-                  className="rounded-md"
+                  className="relative"
                   style={{
                     height: group.iframeHeight ?? IFRAME_DEFAULT_HEIGHT,
                     overflow: 'clip',
@@ -1308,12 +1348,18 @@ export function GroupCard({
                       key={iframeReloadKey}
                       src={group.iframeUrl}
                       title={group.title}
-                      className="h-full w-full border-0"
+                      className="absolute left-0 top-0 border-0"
+                      style={{
+                        width: `${100 / iframeZoomScale}%`,
+                        height: `${100 / iframeZoomScale}%`,
+                        transform: `scale(${iframeZoomScale})`,
+                        transformOrigin: "top left",
+                      }}
                       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-orientation-lock allow-pointer-lock allow-presentation allow-downloads"
                       allow="fullscreen *; autoplay *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *; payment *; encrypted-media *; picture-in-picture *; display-capture *; web-share *; accelerometer *; gyroscope *; magnetometer *; midi *; usb *; bluetooth *; hid *; serial *; gamepad *; screen-wake-lock *; idle-detection *; storage-access *; xr-spatial-tracking *; publickey-credentials-get *"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl bg-muted/20 px-4">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-muted/20 px-4">
                       <Globe className="size-8 text-muted-foreground/40" />
                       <p
                         className="max-w-[80%] truncate text-xs text-muted-foreground"
@@ -1336,7 +1382,7 @@ export function GroupCard({
                 </div>
               ) : (
                 <div
-                  className="flex flex-col items-center justify-center gap-3 rounded-xl bg-muted/15 px-4"
+                  className="flex flex-col items-center justify-center gap-3 bg-muted/15 px-4"
                   style={{
                     height: group.iframeHeight ?? IFRAME_DEFAULT_HEIGHT,
                     overflow: 'clip',

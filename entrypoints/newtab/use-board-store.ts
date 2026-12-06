@@ -7,6 +7,8 @@ import {
   IFRAME_DEFAULT_HEIGHT,
   BROWSER_TREE_MIN_HEIGHT,
   BROWSER_TREE_MAX_HEIGHT,
+  IFRAME_MIN_ZOOM_PERCENT,
+  IFRAME_MAX_ZOOM_PERCENT,
 } from './constants';
 import type {
   BookmarkBoard,
@@ -166,6 +168,9 @@ function sanitizeBoard(raw: unknown): BookmarkBoard {
           : undefined,
         iframeUrl: typeof group.iframeUrl === 'string' && group.iframeUrl ? group.iframeUrl : undefined,
         iframeAutoRun: typeof group.iframeAutoRun === 'boolean' ? group.iframeAutoRun : undefined,
+        iframeZoomPercent: typeof group.iframeZoomPercent === 'number' && Number.isFinite(group.iframeZoomPercent)
+          ? Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(group.iframeZoomPercent)))
+          : undefined,
         iframeHeight: typeof group.iframeHeight === 'number' && group.iframeHeight > 0 ? Math.round(group.iframeHeight) : undefined,
       };
     });
@@ -194,6 +199,9 @@ export function sanitizeSpaceStore(raw: unknown): SpaceStore {
         ...(cols !== undefined ? { columns: cols } : {}),
         ...(typeof space.showSearch === 'boolean' ? { showSearch: space.showSearch } : {}),
         ...(typeof space.iframeAutoRun === 'boolean' ? { iframeAutoRun: space.iframeAutoRun } : {}),
+        ...(typeof space.iframeZoomPercent === 'number' && Number.isFinite(space.iframeZoomPercent)
+          ? { iframeZoomPercent: Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(space.iframeZoomPercent))) }
+          : {}),
       };
     });
 
@@ -513,6 +521,15 @@ export function useBoardStore() {
     [commit],
   );
 
+  const setSpaceIframeZoomPercent = useCallback((spaceId: string, zoomPercent: number | undefined) => {
+    commit((draft) => {
+      const space = draft.spaces.find((item) => item.id === spaceId);
+      if (!space) return;
+      if (zoomPercent === undefined) delete space.iframeZoomPercent;
+      else space.iframeZoomPercent = Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(zoomPercent)));
+    });
+  }, [commit]);
+
   const setSpaceIframeAutoRun = useCallback(
     (spaceId: string, autoRun: boolean | undefined) => {
       commit((draft) => {
@@ -731,6 +748,15 @@ export function useBoardStore() {
         if (autoRun === undefined) delete group.iframeAutoRun;
         else group.iframeAutoRun = autoRun;
       }
+    });
+  }, [commit]);
+
+  const setGroupIframeZoomPercent = useCallback((spaceId: string, groupId: string, zoomPercent: number | undefined) => {
+    commit((draft) => {
+      const group = draft.spaces.find((space) => space.id === spaceId)?.board.groups.find((item) => item.id === groupId);
+      if (!group) return;
+      if (zoomPercent === undefined) delete group.iframeZoomPercent;
+      else group.iframeZoomPercent = Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(zoomPercent)));
     });
   }, [commit]);
 
@@ -1146,6 +1172,7 @@ export function useBoardStore() {
     setSpaceColumns,
     setSpaceShowSearch,
     setSpaceIframeAutoRun,
+    setSpaceIframeZoomPercent,
     deleteSpace,
     restoreSpace,
     switchSpace,
@@ -1166,6 +1193,7 @@ export function useBoardStore() {
     setGroupBrowserTreeConfig,
     setGroupIframeConfig,
     setGroupIframeAutoRun,
+    setGroupIframeZoomPercent,
     // subgroup ops
     addSubgroup,
     renameSubgroup,

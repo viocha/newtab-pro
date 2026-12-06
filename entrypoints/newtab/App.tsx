@@ -106,6 +106,7 @@ import {
 import {
   BROWSER_TREE_DEFAULT_MAX_HEIGHT,
   IFRAME_DEFAULT_HEIGHT,
+  IFRAME_ZOOM_OPTIONS,
 } from './constants';
 import type { DndIndicator } from './drag';
 import { FaviconImage } from './components/FaviconImage';
@@ -566,6 +567,9 @@ function SpaceTab({
   spaceIframeAutoRun,
   globalIframeAutoRun,
   onSetSpaceIframeAutoRun,
+  spaceIframeZoomPercent,
+  globalIframeZoomPercent,
+  onSetSpaceIframeZoomPercent,
 }: {
   id: string;
   title: string;
@@ -588,6 +592,9 @@ function SpaceTab({
   spaceIframeAutoRun?: boolean;
   globalIframeAutoRun: boolean;
   onSetSpaceIframeAutoRun: (id: string, autoRun: boolean | undefined) => void;
+  spaceIframeZoomPercent?: number;
+  globalIframeZoomPercent: number;
+  onSetSpaceIframeZoomPercent: (id: string, zoomPercent: number | undefined) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState(title);
@@ -892,6 +899,34 @@ function SpaceTab({
               </ContextMenuGroup>
             </ContextMenuSubContent>
           </ContextMenuSub>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>
+              <Globe className="mr-2 size-3.5" />
+              iframe 缩放比例
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent>
+              <ContextMenuGroup>
+                <ContextMenuItem
+                  onClick={() => onSetSpaceIframeZoomPercent(id, undefined)}
+                  className="flex items-center justify-between gap-4"
+                >
+                  跟随全局（{globalIframeZoomPercent}%）
+                  {spaceIframeZoomPercent === undefined && <Check className="size-4 opacity-50" />}
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                {IFRAME_ZOOM_OPTIONS.map((percent) => (
+                  <ContextMenuItem
+                    key={percent}
+                    onClick={() => onSetSpaceIframeZoomPercent(id, percent)}
+                    className="flex items-center justify-between gap-4"
+                  >
+                    {percent}%
+                    {spaceIframeZoomPercent === percent && <Check className="size-4 opacity-50" />}
+                  </ContextMenuItem>
+                ))}
+              </ContextMenuGroup>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
         </ContextMenuGroup>
       </ContextMenuContent>
     </ContextMenu>
@@ -911,6 +946,7 @@ export default function App() {
     setSpaceColumns,
     setSpaceShowSearch,
     setSpaceIframeAutoRun,
+    setSpaceIframeZoomPercent,
     deleteSpace,
     restoreSpace,
     switchSpace,
@@ -930,6 +966,7 @@ export default function App() {
     setGroupBrowserTreeConfig,
     setGroupIframeConfig,
     setGroupIframeAutoRun,
+    setGroupIframeZoomPercent,
     addSubgroup,
     renameSubgroup,
     deleteSubgroup,
@@ -1912,6 +1949,9 @@ export default function App() {
                   spaceIframeAutoRun={space.iframeAutoRun}
                   globalIframeAutoRun={settings.iframeAutoRun}
                   onSetSpaceIframeAutoRun={setSpaceIframeAutoRun}
+                  spaceIframeZoomPercent={space.iframeZoomPercent}
+                  globalIframeZoomPercent={settings.iframeZoomPercent}
+                  onSetSpaceIframeZoomPercent={setSpaceIframeZoomPercent}
                 />
               ))}
 
@@ -2150,6 +2190,8 @@ export default function App() {
                             <GroupCard
                               group={group}
                               onSetIframeAutoRun={(autoRun) => setGroupIframeAutoRun(space.id, group.id, autoRun)}
+                              parentIframeZoomPercent={space.iframeZoomPercent ?? settings.iframeZoomPercent}
+                              onSetIframeZoomPercent={(zoomPercent) => setGroupIframeZoomPercent(space.id, group.id, zoomPercent)}
                               onSetColumnSpan={(span) => setGroupColumnSpan(group.id, span)}
                               spaces={spaces}
                               activeSpaceId={activeSpaceId}

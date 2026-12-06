@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 
-import { SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS, DEFAULT_SEARCH_ENGINES } from './constants';
+import { SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS, DEFAULT_SEARCH_ENGINES, IFRAME_MIN_ZOOM_PERCENT, IFRAME_MAX_ZOOM_PERCENT } from './constants';
 import type { /* merged below */ } from './constants';
 import type { AppSettings, BackupSettings, SearchEngine } from './types';
 import { createId } from './utils';
@@ -118,6 +118,10 @@ export function sanitizeSettings(raw: unknown): AppSettings {
       : DEFAULT_SETTINGS.searchHistory,
     iframeAutoRun:
       typeof r.iframeAutoRun === 'boolean' ? r.iframeAutoRun : DEFAULT_SETTINGS.iframeAutoRun,
+    iframeZoomPercent:
+      typeof r.iframeZoomPercent === 'number' && Number.isFinite(r.iframeZoomPercent)
+        ? Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(r.iframeZoomPercent)))
+        : DEFAULT_SETTINGS.iframeZoomPercent,
     backup: sanitizeBackupSettings(r.backup),
   };
 }

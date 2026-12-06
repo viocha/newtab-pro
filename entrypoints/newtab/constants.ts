@@ -11,6 +11,10 @@ export const BROWSER_TREE_MIN_HEIGHT = 100;
 export const BROWSER_TREE_MAX_HEIGHT = 10000;
 export const BROWSER_TREE_HEIGHT_STEP = 50;
 export const IFRAME_DEFAULT_HEIGHT = 600;
+export const IFRAME_DEFAULT_ZOOM_PERCENT = 100;
+export const IFRAME_MIN_ZOOM_PERCENT = 50;
+export const IFRAME_MAX_ZOOM_PERCENT = 100;
+export const IFRAME_ZOOM_OPTIONS = [50, 60, 70, 75, 80, 85, 90, 95, 100] as const;
 
 export const GROUP_GRADIENTS = [
   'linear-gradient(90deg, #8be3a6 0%, #68d694 100%)',
@@ -88,6 +92,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultSuggestUrl: 'https://suggestqueries.google.com/complete/search?client=firefox&q={query}',
   searchHistory: [],
   iframeAutoRun: true,
+  iframeZoomPercent: IFRAME_DEFAULT_ZOOM_PERCENT,
   backup: {
     webdavUrl: '',
     username: '',

@@ -35,6 +35,8 @@ export type BookmarkGroup = {
   iframeUrl?: string;
   /** 内嵌网页视图：iframe 高度（px） */
   iframeHeight?: number;
+  /** 内嵌网页视图：缩放比例（百分比）；undefined 表示跟随全局 */
+  iframeZoomPercent?: number;
   /** 内嵌网页自动运行；undefined 表示跟随 Space */
   iframeAutoRun?: boolean;
 };
@@ -112,6 +114,8 @@ export type Space = {
   showSearch?: boolean;
   /** 覆盖全局 iframe 自动运行；true=自动运行, false=手动运行, undefined=跟随全局 */
   iframeAutoRun?: boolean;
+  /** 覆盖全局 iframe 缩放比例；undefined 表示跟随全局 */
+  iframeZoomPercent?: number;
 };
 
 export type SpaceStore = {
@@ -165,5 +169,7 @@ export type AppSettings = {
   searchHistory: string[];
   /** 切换到 Space 时是否自动运行 iframe 分组，默认 true */
   iframeAutoRun: boolean;
+  /** iframe 默认缩放比例（百分比），缩放越小内部视口越大 */
+  iframeZoomPercent: number;
   backup: BackupSettings;
 };

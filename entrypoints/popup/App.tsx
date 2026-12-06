@@ -13,6 +13,8 @@ import {
   SPACES_STORAGE_KEY,
   BROWSER_TREE_MIN_HEIGHT,
   BROWSER_TREE_MAX_HEIGHT,
+  IFRAME_MIN_ZOOM_PERCENT,
+  IFRAME_MAX_ZOOM_PERCENT,
 } from '@/entrypoints/newtab/constants';
 import type {
   BookmarkGroup,
@@ -118,6 +120,10 @@ function sanitizeGroup(raw: unknown, index: number): BookmarkGroup {
       typeof input.iframeHeight === 'number' && input.iframeHeight > 0
         ? Math.round(input.iframeHeight)
         : undefined,
+    iframeZoomPercent:
+      typeof input.iframeZoomPercent === 'number' && Number.isFinite(input.iframeZoomPercent)
+        ? Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(input.iframeZoomPercent)))
+        : undefined,
   };
 }
 
@@ -158,6 +164,10 @@ function sanitizeSpaceStore(raw: unknown): SpaceStore {
         typeof space.iframeAutoRun === 'boolean'
           ? space.iframeAutoRun
           : undefined,
+      iframeZoomPercent:
+        typeof space.iframeZoomPercent === 'number' && Number.isFinite(space.iframeZoomPercent)
+          ? Math.max(IFRAME_MIN_ZOOM_PERCENT, Math.min(IFRAME_MAX_ZOOM_PERCENT, Math.round(space.iframeZoomPercent)))
+          : undefined,
     };
   });
 
@@ -193,11 +203,13 @@ async function loadSpaceStore() {
   }
 }
 
-function GroupContent({ group, spaceId, initialScrollTop }: {
+function GroupContent({ group, spaceId, initialScrollTop, parentIframeZoomPercent }: {
   group: BookmarkGroup;
   spaceId: string;
   initialScrollTop: number;
+  parentIframeZoomPercent: number;
 }) {
+  const iframeZoomScale = (group.iframeZoomPercent ?? parentIframeZoomPercent) / 100;
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const initialTop = useRef(initialScrollTop);
   useLayoutEffect(() => {
@@ -259,11 +271,17 @@ function GroupContent({ group, spaceId, initialScrollTop }: {
           )}>
           {group.viewMode === 'iframe' ? (
             group.iframeUrl ? (
-              <div className="h-full overflow-hidden rounded-md">
+              <div className="relative h-full overflow-hidden">
                 <iframe
                   src={group.iframeUrl}
                   title={group.title}
-                  className="block h-full w-full border-0"
+                  className="absolute left-0 top-0 border-0"
+                  style={{
+                    width: `${100 / iframeZoomScale}%`,
+                    height: `${100 / iframeZoomScale}%`,
+                    transform: `scale(${iframeZoomScale})`,
+                    transformOrigin: "top left",
+                  }}
                   sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-orientation-lock allow-pointer-lock allow-presentation allow-downloads"
                   allow="fullscreen *; autoplay *; camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *; payment *; encrypted-media *; picture-in-picture *; display-capture *; web-share *; accelerometer *; gyroscope *; magnetometer *; midi *; usb *; bluetooth *; hid *; serial *; gamepad *; screen-wake-lock *; idle-detection *; storage-access *; xr-spatial-tracking *; publickey-credentials-get *"
                 />
@@ -619,7 +637,8 @@ export default function App() {
             {selectedGroup ? (
               <GroupContent key={`${selectedSpace?.id}:${selectedGroup.id}`}
                 spaceId={selectedSpace?.id ?? ''} group={selectedGroup}
-                initialScrollTop={initialScrollTop} />
+                initialScrollTop={initialScrollTop}
+                parentIframeZoomPercent={selectedSpace?.iframeZoomPercent ?? settings.iframeZoomPercent} />
             ) : (
               <div className="px-2 py-3 text-xs text-muted-foreground">
                 当前 Space 没有分组

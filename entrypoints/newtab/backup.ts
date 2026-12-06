@@ -1,24 +1,24 @@
 import type { AppSettings, BackupSettings, SpaceStore, Space, BookmarkGroup, BookmarkSubgroup } from './types';
 import { createWebDavResponseError } from './webdav-error';
 
-export const BACKUP_PAYLOAD_VERSION = 4;
+export const BACKUP_PAYLOAD_VERSION = 5;
 export const AUTO_BACKUP_ALARM_NAME = 'newtab-pro:auto-backup';
 export const AUTO_BACKUP_CHECK_PERIOD_MINUTES = 15;
 
 type SyncedSubgroup = Pick<BookmarkSubgroup, 'id' | 'title' | 'viewMode' | 'iconSize' | 'bookmarks'>;
 type SyncedGroup = Pick<BookmarkGroup,
   'id' | 'title' | 'color' | 'columnSpan' | 'viewMode' | 'iconSize' |
-  'browserTreeMaxHeight' | 'iframeUrl' | 'iframeHeight' | 'iframeAutoRun' | 'bookmarks'> & {
+  'browserTreeMaxHeight' | 'iframeUrl' | 'iframeHeight' | 'iframeAutoRun' | 'iframeZoomPercent' | 'bookmarks'> & {
   subgroups: SyncedSubgroup[];
 };
-type SyncedSpace = Pick<Space, 'id' | 'title' | 'columns' | 'showSearch' | 'iframeAutoRun'> & {
+type SyncedSpace = Pick<Space, 'id' | 'title' | 'columns' | 'showSearch' | 'iframeAutoRun' | 'iframeZoomPercent'> & {
   board: { groups: SyncedGroup[] };
 };
 type SyncedSettings = Pick<AppSettings,
   'columns' | 'selectedBatchEngineIds' | 'listTitleLines' | 'listShowUrl' |
   'treeTitleLines' | 'treeShowUrl' | 'iconTitleLines' | 'showSearchBar' |
   'searchEngines' | 'activeSearchEngineId' | 'openSearchInNewTab' |
-  'spaceNextShortcut' | 'spacePrevShortcut' | 'defaultSuggestUrl' | 'iframeAutoRun'>;
+  'spaceNextShortcut' | 'spacePrevShortcut' | 'defaultSuggestUrl' | 'iframeAutoRun' | 'iframeZoomPercent'>;
 
 export type BackupPayload = {
   version: typeof BACKUP_PAYLOAD_VERSION;
@@ -54,6 +54,7 @@ export function createBackupPayload(spaceStore: SpaceStore, settings: AppSetting
     spacePrevShortcut: settings.spacePrevShortcut,
     defaultSuggestUrl: settings.defaultSuggestUrl,
     iframeAutoRun: settings.iframeAutoRun,
+    iframeZoomPercent: settings.iframeZoomPercent,
   };
   return {
     version: BACKUP_PAYLOAD_VERSION,
@@ -61,12 +62,14 @@ export function createBackupPayload(spaceStore: SpaceStore, settings: AppSetting
     spaces: { spaces: spaceStore.spaces.map((space) => ({
       id: space.id, title: space.title, columns: space.columns,
       showSearch: space.showSearch, iframeAutoRun: space.iframeAutoRun,
+      iframeZoomPercent: space.iframeZoomPercent,
       board: { groups: space.board.groups.map((group) => ({
         id: group.id, title: group.title, color: group.color,
         columnSpan: group.columnSpan, viewMode: group.viewMode, iconSize: group.iconSize,
         browserTreeMaxHeight: group.browserTreeMaxHeight,
         iframeUrl: group.iframeUrl, iframeHeight: group.iframeHeight,
         iframeAutoRun: group.iframeAutoRun,
+        iframeZoomPercent: group.iframeZoomPercent,
         bookmarks: group.bookmarks.map(({ id, title, url }) => ({ id, title, url })),
         subgroups: group.subgroups.map((subgroup) => ({
           id: subgroup.id, title: subgroup.title, viewMode: subgroup.viewMode, iconSize: subgroup.iconSize,
@@ -83,7 +86,7 @@ export function parseBackupPayload(raw: unknown): BackupParseResult | null {
     return null;
   }
 
-  if ((raw.version === BACKUP_PAYLOAD_VERSION || raw.version === 3 || raw.version === 2) && 'spaces' in raw) {
+  if ((raw.version === BACKUP_PAYLOAD_VERSION || raw.version === 4 || raw.version === 3 || raw.version === 2) && 'spaces' in raw) {
     return {
       spaceStore: raw.spaces,
       settings: raw.settings,

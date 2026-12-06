@@ -50,6 +50,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { FaviconImage } from './FaviconImage';
@@ -57,7 +58,11 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 import type { AppSettings, SearchEngine } from '../types';
 import { createId } from '../utils';
-import { SUGGEST_URL_PRESETS } from '../constants';
+import { IFRAME_ZOOM_OPTIONS, SUGGEST_URL_PRESETS } from '../constants';
+
+const IFRAME_ZOOM_SELECT_ITEMS = Object.fromEntries(
+  IFRAME_ZOOM_OPTIONS.map((percent) => [String(percent), `${percent}%`]),
+);
 
 function SettingsSection({
   title,
@@ -747,6 +752,30 @@ export function SettingsDialog({
                       }
                       label="切换 Space 时自动运行 iframe"
                     />
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+                      <div className="min-w-0">
+                        <div className="text-sm font-normal text-foreground">默认缩放比例</div>
+                        <p className="text-xs text-muted-foreground">比例越小，网页内部视口越大</p>
+                      </div>
+                      <Select
+                        items={IFRAME_ZOOM_SELECT_ITEMS}
+                        value={String(settings.iframeZoomPercent)}
+                        onValueChange={(value) => {
+                          if (value) onUpdateSettings({ iframeZoomPercent: Number(value) });
+                        }}
+                      >
+                        <SelectTrigger size="sm" className="w-24" aria-label="iframe 默认缩放比例">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {IFRAME_ZOOM_OPTIONS.map((percent) => (
+                              <SelectItem key={percent} value={String(percent)}>{percent}%</SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </SettingsSection>
                 </>
               ) : (
