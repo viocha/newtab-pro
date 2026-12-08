@@ -246,7 +246,7 @@ export function SubgroupPanel({
             <GripVertical className="size-3.5" />
           </span>
           <button
-            className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/45 hover:text-foreground"
+            className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             onClick={() => onToggleSubgroup(target)}
             title="折叠小组"
           >
@@ -296,7 +296,7 @@ export function SubgroupPanel({
             <Button
               size="icon"
               variant="ghost"
-              className="size-6 rounded-md text-muted-foreground hover:bg-muted/45 hover:text-foreground"
+              className="size-6 rounded-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               title="手动添加"
               onClick={() => onOpenManualAdd(bookmarkTarget)}
             >
@@ -305,7 +305,7 @@ export function SubgroupPanel({
             <Button
               size="icon"
               variant="ghost"
-              className="size-6 rounded-md text-muted-foreground hover:bg-muted/45 hover:text-foreground"
+              className="size-6 rounded-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               title="从书签导入"
               onClick={() => onOpenImportAdd(bookmarkTarget)}
             >
@@ -325,8 +325,8 @@ export function SubgroupPanel({
                     size="icon"
                     variant="ghost"
                     className={cn(
-                      'size-6 rounded-md text-muted-foreground hover:bg-muted/45 hover:text-foreground aria-expanded:bg-muted/45 aria-expanded:text-foreground',
-                      menuOpen && 'bg-muted/45 text-foreground',
+                      'size-6 rounded-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground aria-expanded:bg-muted/60 aria-expanded:text-foreground',
+                      menuOpen && 'bg-muted/60 text-foreground',
                     )}
                   />
                 }
