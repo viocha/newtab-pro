@@ -241,14 +241,14 @@ export function SubgroupPanel({
             {...listeners}
             {...attributes}
             className="inline-flex size-5 cursor-grab items-center justify-center text-muted-foreground outline-none"
-            title="拖拽调整小组顺序"
+            title="拖拽调整子分组顺序"
           >
             <GripVertical className="size-3.5" />
           </span>
           <button
             className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             onClick={() => onToggleSubgroup(target)}
-            title="折叠小组"
+            title="折叠子分组"
           >
             {subgroup.collapsed ? (
               <ChevronRight className="size-3.5" />
@@ -471,7 +471,7 @@ export function SubgroupPanel({
                   )}
                   <DropdownMenuItem onClick={() => onDeleteSubgroup(target)}>
                     <Trash2 className="mr-2 size-3.5" />
-                    删除小组
+                    删除子分组
                   </DropdownMenuItem>
                   {subgroup.bookmarks.length > 0 && (
                     <>

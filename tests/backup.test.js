@@ -13,7 +13,7 @@ const store = {
     columnSpan: 2, viewMode: 'browser-tree', iconSize: 'md',
     browserTreeFolderId: 'local-folder', browserTreeMaxHeight: 600, iframeZoomPercent: 75,
     bookmarks: [{ id: 'b', title: '书签', url: 'https://example.com' }],
-    subgroups: [{ id: 'sub', title: '小组', collapsed: true, viewMode: 'list', iconSize: 'md', bookmarks: [] }],
+    subgroups: [{ id: 'sub', title: '子分组', collapsed: true, viewMode: 'list', iconSize: 'md', bookmarks: [] }],
   }] } })),
 };
 const settings = { ...DEFAULT_SETTINGS, columns: 4, selectedBatchEngineIds: ['google'], searchHistory: ['本机搜索'], iframeZoomPercent: 90 };

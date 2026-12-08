@@ -2231,7 +2231,7 @@ export default function App() {
                                     (s) => s.id === targetSpaceId,
                                   );
                                   toast.add({
-                                    title: '小组已移动',
+                                    title: '子分组已移动',
                                     description: `已移至 Space「${targetSpace?.title ?? targetSpaceId}」`,
                                   });
                                 }
@@ -2310,7 +2310,7 @@ export default function App() {
                                   const snapshot = deleteSubgroup(target);
                                   if (snapshot) {
                                     toast.add({
-                                      title: '已删除小组',
+                                      title: '已删除子分组',
                                       description: <span className="block truncate">{subgroup.title}</span>,
                                       actionProps: {
                                         children: '撤销',
@@ -2699,13 +2699,13 @@ export default function App() {
           title={
             deleteState.open && deleteState.mode === 'group'
               ? '删除分组'
-              : '删除小组'
+              : '删除子分组'
           }
           description={
             deleteState.open
               ? deleteState.mode === 'group'
                 ? `确定删除分组「${deleteState.title}」及其全部内容？`
-                : `确定删除小组「${deleteState.title}」及其全部书签？`
+                : `确定删除子分组「${deleteState.title}」及其全部书签？`
               : undefined
           }
           confirmText="删除"
@@ -2735,7 +2735,7 @@ export default function App() {
               const snapshot = deleteSubgroup(deleteState.target);
               if (snapshot) {
                 toast.add({
-                  title: '已删除小组',
+                  title: '已删除子分组',
                   description: <span className="block truncate">{deleteState.title}</span>,
                   actionProps: {
                     children: '撤销',

@@ -144,7 +144,7 @@ function sanitizeBoard(raw: unknown): BookmarkBoard {
       const subgroupsRaw = Array.isArray(group.subgroups) ? group.subgroups : [];
       const subgroups: BookmarkSubgroup[] = subgroupsRaw.filter(isObject).map((subgroup) => ({
         id: toText(subgroup.id, createId()),
-        title: toText(subgroup.title, '小组'),
+        title: toText(subgroup.title, '子分组'),
         collapsed: toBoolean(subgroup.collapsed),
         bookmarks: sanitizeBookmarkList(subgroup.bookmarks),
         viewMode: toViewMode(subgroup.viewMode),
@@ -783,7 +783,7 @@ export function useBoardStore() {
         const group = board.groups.find((item) => item.id === groupId);
         if (!group) return null;
         group.collapsed = false;
-        const subgroup = createEmptySubgroup(title || `小组 ${group.subgroups.length + 1}`);
+        const subgroup = createEmptySubgroup(title || `子分组 ${group.subgroups.length + 1}`);
         group.subgroups.push(subgroup);
         return subgroup.id;
       });

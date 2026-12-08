@@ -78,7 +78,7 @@ function sanitizeGroup(raw: unknown, index: number): BookmarkGroup {
     bookmarks: sanitizeBookmarkList(input.bookmarks),
     subgroups: subgroupsRaw.filter(isObject).map((subgroup, subgroupIndex) => ({
       id: toText(subgroup.id, `subgroup-${index}-${subgroupIndex}`),
-      title: toText(subgroup.title, `小组 ${subgroupIndex + 1}`),
+      title: toText(subgroup.title, `子分组 ${subgroupIndex + 1}`),
       collapsed: !!subgroup.collapsed,
       bookmarks: sanitizeBookmarkList(subgroup.bookmarks),
       viewMode:

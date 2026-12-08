@@ -72,7 +72,7 @@ function spacesToTreeNodes(spaces: Space[]): TreeNode[] {
       for (const bm of group.bookmarks) {
         children.push(createTreeNode({ id: `app-bm-${bm.id}`, title: bm.title, url: bm.url }));
       }
-      // 小组（过滤空小组）
+      // 子分组（过滤空子分组）
       for (const sg of group.subgroups) {
         if (sg.bookmarks.length === 0) continue;
         const sgChildren: TreeNode[] = sg.bookmarks.map((bm) =>

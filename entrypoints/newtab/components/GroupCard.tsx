@@ -1192,7 +1192,7 @@ export function GroupCard({
                         }}
                       >
                         <FolderPlus className="mr-2 size-3.5" />
-                        添加小组
+                        添加子分组
                       </DropdownMenuItem>
                     )}
                   <DropdownMenuSub>

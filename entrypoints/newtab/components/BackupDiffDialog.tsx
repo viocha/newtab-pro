@@ -34,7 +34,7 @@ type BackupDiffDialogProps = {
 const STAT_ITEMS: Array<{ key: keyof BackupContentStats; label: string }> = [
   { key: 'spaces', label: 'Space' },
   { key: 'groups', label: '分组' },
-  { key: 'subgroups', label: '小组' },
+  { key: 'subgroups', label: '子分组' },
   { key: 'bookmarks', label: '书签' },
   { key: 'searchEngines', label: '搜索引擎' },
 ];

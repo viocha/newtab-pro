@@ -127,7 +127,7 @@ export function HelpDialog({ open, onOpenChange, settings }: HelpDialogProps) {
                   ],
                   [
                     '点击重命名',
-                    '双击 Space 标签，或点击分组/小组标题，可直接进入编辑状态。',
+                    '双击 Space 标签，或点击分组/子分组标题，可直接进入编辑状态。',
                   ],
                   [
                     '打开书签',
