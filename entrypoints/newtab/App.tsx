@@ -15,7 +15,7 @@ import {
   ChevronRight,
   GripVertical,
   GripHorizontal,
-  Settings,
+  MoreHorizontal,
   Download,
   Upload,
   Columns,
@@ -1972,11 +1972,12 @@ export default function App() {
               <Button
                 size="icon"
                 variant="ghost"
-                title="帮助"
+                title="功能设置"
+                aria-label="功能设置"
                 className="text-muted-foreground hover:bg-muted/45 hover:text-foreground"
-                onClick={() => setHelpOpen(true)}
+                onClick={() => setSettingsDialogOpen(true)}
               >
-                <HelpCircle className="size-4" />
+                <Sliders className="size-4" />
               </Button>
 
               <DropdownMenu onOpenChange={setSettingsMenuOpen}>
@@ -1985,7 +1986,8 @@ export default function App() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      title="设置"
+                      title="更多"
+                      aria-label="更多"
                       className={cn(
                         'text-muted-foreground hover:bg-muted/45 hover:text-foreground',
                         settingsMenuOpen && 'bg-muted/45 text-foreground',
@@ -1993,17 +1995,10 @@ export default function App() {
                     />
                   }
                 >
-                  <Settings className="size-4" />
+                  <MoreHorizontal className="size-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
                   <DropdownMenuGroup>
-                    <DropdownMenuItem
-                      onClick={() => setSettingsDialogOpen(true)}
-                    >
-                      <Sliders className="mr-2 size-3.5" />
-                      功能设置
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger>
                         <Columns className="mr-2 size-3.5" />
@@ -2076,6 +2071,16 @@ export default function App() {
                     >
                       <Cloud className="mr-2 size-3.5" />
                       WebDAV 备份
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSettingsMenuOpen(false);
+                        setHelpOpen(true);
+                      }}
+                    >
+                      <HelpCircle className="mr-2 size-3.5" />
+                      帮助
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
