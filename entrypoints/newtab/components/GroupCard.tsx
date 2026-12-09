@@ -689,22 +689,22 @@ export function GroupCard({
                   size="icon"
                   variant="ghost"
                   className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
-                  onClick={refreshIframe}
-                  title="刷新当前网页"
-                  aria-label="刷新当前网页"
+                  onClick={resetIframe}
+                  title="重置到配置网址"
+                  aria-label="重置到配置网址"
                 >
-                  <RefreshCw />
+                  <RotateCcw />
                 </Button>
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
                   className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
-                  onClick={resetIframe}
-                  title="重置到配置网址"
-                  aria-label="重置到配置网址"
+                  onClick={refreshIframe}
+                  title="刷新当前网页"
+                  aria-label="刷新当前网页"
                 >
-                  <RotateCcw />
+                  <RefreshCw />
                 </Button>
               </>
             )}
