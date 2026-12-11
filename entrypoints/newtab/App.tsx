@@ -23,7 +23,7 @@ import {
   Trash2,
   X,
   HelpCircle,
-  Sliders,
+  SlidersHorizontal,
   Search,
   Globe,
   Cloud,
@@ -730,10 +730,10 @@ function SpaceTab({
             className={cn(
               'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors select-none whitespace-nowrap',
               active
-                ? 'bg-primary/12 text-primary'
+                ? 'bg-primary/10 text-primary'
                 : contextMenuOpen
-                  ? 'bg-muted/60 text-foreground'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               isDragging && 'opacity-40',
             )}
           />
@@ -1962,7 +1962,7 @@ export default function App() {
                   const newId = addSpace();
                   if (newId) setAutoEditSpaceId(newId);
                 }}
-                className="ml-0.5 inline-flex size-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                className="ml-0.5 inline-flex size-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Plus className="size-3.5" />
               </button>
@@ -1974,10 +1974,10 @@ export default function App() {
                 variant="ghost"
                 title="功能设置"
                 aria-label="功能设置"
-                className="text-muted-foreground hover:bg-muted/45 hover:text-foreground"
+                className="text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => setSettingsDialogOpen(true)}
               >
-                <Sliders className="size-4" />
+                <SlidersHorizontal className="size-4" />
               </Button>
 
               <DropdownMenu onOpenChange={setSettingsMenuOpen}>
@@ -1989,8 +1989,8 @@ export default function App() {
                       title="更多"
                       aria-label="更多"
                       className={cn(
-                        'text-muted-foreground hover:bg-muted/45 hover:text-foreground',
-                        settingsMenuOpen && 'bg-muted/45 text-foreground',
+                        'text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground',
+                        settingsMenuOpen && 'bg-muted text-foreground',
                       )}
                     />
                   }

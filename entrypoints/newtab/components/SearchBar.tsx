@@ -188,6 +188,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
 
     const suggestTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
     const containerRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const skipNextSuggestFetchRef = useRef(false);
     const navigationBaseQueryRef = useRef<string | null>(null);
     const batchOriginWindowRef = useRef<GridOpenOriginWindow | null>(null);
@@ -615,8 +616,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                   className={cn(
                     'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs transition-colors',
                     isActive
-                      ? 'bg-primary/15 text-primary font-medium'
-                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+                      ? 'bg-primary/10 text-primary font-medium'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                 >
                   <EngineIcon
@@ -630,7 +631,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
           </div>
         )}
 
-        <div className="flex h-11 items-stretch rounded-xl border border-border/70 bg-card/85 shadow-sm overflow-hidden focus-within:border-primary/50 focus-within:shadow-md transition-all">
+        <div className="flex h-11 items-stretch rounded-xl border border-border/70 bg-card/85 shadow-sm overflow-hidden focus-within:border-ring/70 focus-within:shadow-md transition-all">
           {/* Engine picker */}
           <DropdownMenu open={engineMenuOpen} onOpenChange={setEngineMenuOpen}>
             <DropdownMenuTrigger
@@ -638,8 +639,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 <button
                   type="button"
                   className={cn(
-                    'self-stretch flex items-center gap-1.5 px-3 text-muted-foreground transition-colors border-r border-border/50 hover:bg-muted/40 hover:text-foreground focus:outline-none shrink-0',
-                    engineMenuOpen && 'bg-muted/40 text-foreground',
+                    'self-stretch flex items-center gap-1.5 px-3 text-muted-foreground transition-colors border-r border-border/50 hover:bg-muted hover:text-foreground focus:outline-none shrink-0',
+                    engineMenuOpen && 'bg-muted text-foreground',
                   )}
                   title="切换搜索引擎"
                 />
@@ -698,6 +699,17 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 setShowDropdown(true);
               }
             }}
+            onBlur={(event) => {
+              const nextTarget = event.relatedTarget;
+              if (
+                nextTarget instanceof Node &&
+                dropdownRef.current?.contains(nextTarget)
+              ) {
+                return;
+              }
+              resetNavigationPreview();
+              setShowDropdown(false);
+            }}
             onKeyDown={handleKeyDown}
             placeholder={
               activeEngine ? `在 ${activeEngine.name} 中搜索...` : '搜索...'
@@ -717,7 +729,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 setShowDropdown(history.length > 0);
                 inputRef.current?.focus();
               }}
-              className="self-stretch px-2 flex items-center text-muted-foreground hover:text-foreground transition-colors shrink-0"
+              className="self-stretch px-2 flex items-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
             >
               <X className="size-3.5" />
             </button>
@@ -732,7 +744,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 getSearchOpenMode(event),
               )
             }
-            className="self-stretch px-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors border-l border-border/50 hover:bg-muted/40 shrink-0 flex items-center gap-1"
+            className="self-stretch px-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors border-l border-border/50 hover:bg-muted shrink-0 flex items-center gap-1"
           >
             <Search className="size-3.5" />
           </button>
@@ -746,8 +758,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 <button
                   type="button"
                   className={cn(
-                    'self-stretch px-3 text-muted-foreground transition-colors border-l border-border/50 hover:bg-muted/40 hover:text-foreground shrink-0 flex items-center gap-1.5',
-                    batchMenuOpen && 'bg-muted/40 text-foreground',
+                    'self-stretch px-3 text-muted-foreground transition-colors border-l border-border/50 hover:bg-muted hover:text-foreground shrink-0 flex items-center gap-1.5',
+                    batchMenuOpen && 'bg-muted text-foreground',
                   )}
                   title="批量搜索选项"
                 />
@@ -821,6 +833,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
         {/* Combined dropdown: history or suggestions */}
         {(showingHistory || showingSuggestions) && (
           <div
+            ref={dropdownRef}
             className="absolute top-full left-0 right-0 z-50 mt-1 rounded-lg border border-border/70 bg-popover shadow-lg overflow-hidden"
             onMouseLeave={resetNavigationPreview}
           >
@@ -848,7 +861,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     key={item}
                     className={cn(
                       'group relative flex items-center',
-                      i === activeIndex && 'bg-muted/40',
+                      i === activeIndex && 'bg-muted',
                     )}
                     onMouseEnter={() => setActiveIndex(i)}
                   >
@@ -902,8 +915,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                   }}
                   onMouseEnter={() => setActiveIndex(i)}
                   className={cn(
-                    'flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-muted/40',
-                    i === activeIndex && 'bg-muted/40',
+                    'flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-muted',
+                    i === activeIndex && 'bg-muted',
                   )}
                 >
                   <Search className="size-3.5 shrink-0 text-muted-foreground/60" />

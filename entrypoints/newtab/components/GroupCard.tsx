@@ -596,7 +596,7 @@ export function GroupCard({
               <GripHorizontal className="size-4" />
             </span>
             <button
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-black/80 transition-colors hover:bg-black/[0.06] hover:text-black"
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-black/80 transition-colors hover:bg-black/[0.10] hover:text-black"
               onClick={() => onToggleGroup(group.id)}
             >
               <svg
@@ -665,7 +665,7 @@ export function GroupCard({
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
+                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black"
                   onClick={() => {
                     const fallbackUrl = group.iframeUrl!;
                     void (async () => {
@@ -688,7 +688,7 @@ export function GroupCard({
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
+                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black"
                   onClick={resetIframe}
                   title="重置到配置网址"
                   aria-label="重置到配置网址"
@@ -699,7 +699,7 @@ export function GroupCard({
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
+                  className="size-7 cursor-pointer rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black"
                   onClick={refreshIframe}
                   title="刷新当前网页"
                   aria-label="刷新当前网页"
@@ -711,7 +711,7 @@ export function GroupCard({
             <Button
               size="icon"
               variant="ghost"
-              className="size-7 rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
+              className="size-7 rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black"
               onClick={() => onOpenManualAdd(groupRootTarget)}
               title="添加书签"
               style={
@@ -725,7 +725,7 @@ export function GroupCard({
             <Button
               size="icon"
               variant="ghost"
-              className="size-7 rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black"
+              className="size-7 rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black"
               onClick={() => onOpenImportAdd(groupRootTarget)}
               title="从书签导入"
               style={
@@ -758,8 +758,8 @@ export function GroupCard({
                     size="icon"
                     variant="ghost"
                     className={cn(
-                      'size-7 rounded-md text-black/80 hover:bg-black/[0.06] hover:text-black aria-expanded:bg-black/[0.06] aria-expanded:text-black',
-                      menuOpen && 'bg-black/[0.06] text-black',
+                      'size-7 rounded-md text-black/80 hover:bg-black/[0.10] hover:text-black aria-expanded:bg-black/[0.10] aria-expanded:text-black',
+                      menuOpen && 'bg-black/[0.10] text-black',
                     )}
                   />
                 }

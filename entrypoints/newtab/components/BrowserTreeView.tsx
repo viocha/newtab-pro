@@ -202,7 +202,7 @@ export function BrowserTreeView({
           const folderRow = (
             <div
               className={cn(
-                'flex cursor-pointer select-none items-center gap-1 overflow-hidden rounded py-1 pr-3 text-xs hover:bg-accent/60',
+                'flex cursor-pointer select-none items-center gap-1 overflow-hidden rounded py-1 pr-3 text-xs hover:bg-accent/80',
                 contextOpenId === node.id &&
                   !disableCustomContextMenu &&
                   'bg-accent/60',
@@ -347,7 +347,7 @@ export function BrowserTreeView({
             target="_self"
             title={node.url ? `${node.title}\n${node.url}` : node.title}
             className={cn(
-              'flex select-none items-center gap-1 overflow-hidden rounded py-1 pr-3 text-xs hover:bg-accent/60',
+              'flex select-none items-center gap-1 overflow-hidden rounded py-1 pr-3 text-xs hover:bg-accent/80',
               contextOpenId === node.id &&
                 !disableCustomContextMenu &&
                 'bg-accent/60',

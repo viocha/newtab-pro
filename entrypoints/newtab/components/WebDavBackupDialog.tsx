@@ -478,7 +478,7 @@ export function WebDavBackupDialog({
                                 autoBackupIntervalHours: next,
                               });
                             }}
-                            className="flex flex-1 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/45 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex flex-1 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <ChevronUp className="size-3.5" />
                           </button>
@@ -496,7 +496,7 @@ export function WebDavBackupDialog({
                                 autoBackupIntervalHours: next,
                               });
                             }}
-                            className="flex flex-1 items-center justify-center border-t border-border/70 text-muted-foreground transition-colors hover:bg-muted/45 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex flex-1 items-center justify-center border-t border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <ChevronDown className="size-3.5" />
                           </button>

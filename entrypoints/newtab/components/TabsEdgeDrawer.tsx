@@ -78,10 +78,10 @@ function TabDraggableItem({
                 ? 'gap-2.5 overflow-hidden'
                 : 'justify-center gap-0 overflow-visible',
               'text-left transition-[background-color,border-color,opacity] duration-150',
-              'hover:border-border/60 hover:bg-muted/45 active:bg-muted/55',
+              'hover:border-border/60 hover:bg-muted active:bg-muted',
               'cursor-grab active:cursor-grabbing',
               isDragging && 'opacity-40',
-              menuOpen && 'border-border/60 bg-muted/55',
+              menuOpen && 'border-border/60 bg-muted',
             )}
             style={{
               paddingLeft: expanded ? 6 : 1,
@@ -290,8 +290,8 @@ export function TabsEdgeDrawer() {
             className={cn(
               'transition-[opacity,background-color,color] duration-150',
               reversed
-                ? 'bg-primary/15 text-primary hover:bg-primary/25'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'bg-primary/10 text-primary hover:bg-primary/15'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
             onClick={() =>
               setReversed((prev) => {

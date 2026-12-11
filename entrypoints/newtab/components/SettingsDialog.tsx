@@ -123,7 +123,7 @@ function SettingsActionRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left transition-colors hover:bg-muted/20"
+      className="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left transition-colors hover:bg-muted"
     >
       <div className="min-w-0">
         <div className="text-sm font-normal text-foreground">{label}</div>
@@ -260,7 +260,7 @@ function ShortcutInput({
     <button
       type="button"
       onClick={() => setRecording(true)}
-      className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/20"
+      className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted"
     >
       <span className="text-sm font-normal text-foreground">{label}</span>
       <Kbd>{formatShortcut(value)}</Kbd>
@@ -428,7 +428,7 @@ function SortableEngineItem({
         'flex items-center gap-2 rounded-xl border px-2 py-2 transition-colors',
         isDragging
           ? 'border-primary/25 bg-primary/5 shadow-sm'
-          : 'border-transparent bg-background/80 hover:border-border/60 hover:bg-muted/15',
+          : 'border-transparent bg-background/80 hover:border-border/60 hover:bg-muted',
       )}
     >
       <button
@@ -622,7 +622,7 @@ export function SettingsDialog({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="-ml-1 h-7 shrink-0 rounded-md px-2 hover:bg-muted/45"
+                  className="-ml-1 h-7 shrink-0 rounded-md px-2 hover:bg-muted"
                   onClick={() => setView('main')}
                 >
                   <ChevronLeft className="size-4" />
