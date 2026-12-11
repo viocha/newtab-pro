@@ -23,7 +23,7 @@ import {
   Trash2,
   X,
   HelpCircle,
-  SlidersHorizontal,
+  Settings,
   Search,
   Globe,
   Cloud,
@@ -1977,7 +1977,7 @@ export default function App() {
                 className="text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => setSettingsDialogOpen(true)}
               >
-                <SlidersHorizontal className="size-4" />
+                <Settings className="size-4" />
               </Button>
 
               <DropdownMenu onOpenChange={setSettingsMenuOpen}>
