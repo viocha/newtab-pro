@@ -435,7 +435,7 @@ function SortableEngineItem({
         type="button"
         {...attributes}
         {...listeners}
-        className="rounded-md p-1 text-muted-foreground/45 transition-colors hover:bg-muted hover:text-muted-foreground active:cursor-grabbing"
+        className="cursor-grab rounded-md p-1 text-muted-foreground/45 transition-colors hover:bg-muted hover:text-muted-foreground active:cursor-grabbing"
         tabIndex={-1}
         aria-label="拖拽排序"
       >
@@ -457,30 +457,28 @@ function SortableEngineItem({
         )
       )}
 
-      <span className="min-w-0 flex-1 truncate text-sm">{engine.name}</span>
-
-      {isActive && (
-        <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-          当前
-        </span>
-      )}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0 truncate text-sm">{engine.name}</span>
+        {isActive && (
+          <span className="shrink-0 rounded-full border border-border bg-transparent px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+            当前
+          </span>
+        )}
+      </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onSetActive}
-          disabled={isActive}
-          title="设为当前引擎"
-          className={cn(
-            isActive
-              ? 'text-primary opacity-45'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Check className="size-3.5" />
-        </Button>
+        {!isActive && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            onClick={onSetActive}
+            title="设为当前引擎"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Check className="size-3.5" />
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
